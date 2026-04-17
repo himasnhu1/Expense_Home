@@ -1,11 +1,17 @@
-import { useState, useEffect, useMemo } from 'react';
-import { ExpenseForm } from './components/ExpenseForm';
-import { ExpenseList } from './components/ExpenseList';
-import { Dashboard } from './components/Dashboard';
-import { LayoutDashboard, ListTodo, Settings, Wallet } from 'lucide-react';
-import { cn } from './lib/utils';
+import { useState, useEffect, useMemo } from "react";
+import { ExpenseForm } from "./components/ExpenseForm";
+import { ExpenseList } from "./components/ExpenseList";
+import { Dashboard } from "./components/Dashboard";
+import {
+  LayoutDashboard,
+  ListTodo,
+  Settings,
+  Wallet,
+  Download,
+} from "lucide-react";
+import { cn, downloadExpensesAsExcel } from "./lib/utils";
 
-const STORAGE_KEY = 'smartspend_expenses';
+const STORAGE_KEY = "smartspend_expenses";
 
 export default function App() {
   const [expenses, setExpenses] = useState(() => {
@@ -13,15 +19,15 @@ export default function App() {
     return saved ? JSON.parse(saved) : [];
   });
 
-  const [activeTab, setActiveTab] = useState('dashboard');
-  const [sortBy, setSortBy] = useState('recent');
+  const [activeTab, setActiveTab] = useState("dashboard");
+  const [sortBy, setSortBy] = useState("recent");
   const [filters, setFilters] = useState({
-    category: 'All',
-    startDate: '',
-    endDate: '',
+    category: "All",
+    startDate: "",
+    endDate: "",
     minAmount: 0,
     maxAmount: Infinity,
-    searchQuery: '',
+    searchQuery: "",
   });
 
   useEffect(() => {
@@ -45,21 +51,25 @@ export default function App() {
     let result = [...expenses];
 
     // Filtering
-    if (filters.category !== 'All') {
+    if (filters.category !== "All") {
       result = result.filter((exp) => exp.category === filters.category);
     }
     if (filters.searchQuery) {
-      result = result.filter((exp) => 
-        exp.note.toLowerCase().includes(filters.searchQuery.toLowerCase()) ||
-        exp.category.toLowerCase().includes(filters.searchQuery.toLowerCase())
+      result = result.filter(
+        (exp) =>
+          exp.note.toLowerCase().includes(filters.searchQuery.toLowerCase()) ||
+          exp.category
+            .toLowerCase()
+            .includes(filters.searchQuery.toLowerCase()),
       );
     }
 
     // Sorting
     result.sort((a, b) => {
-      if (sortBy === 'recent') return new Date(b.date).getTime() - new Date(a.date).getTime();
-      if (sortBy === 'highest') return b.amount - a.amount;
-      if (sortBy === 'lowest') return a.amount - b.amount;
+      if (sortBy === "recent")
+        return new Date(b.date).getTime() - new Date(a.date).getTime();
+      if (sortBy === "highest") return b.amount - a.amount;
+      if (sortBy === "lowest") return a.amount - b.amount;
       return 0;
     });
 
@@ -71,19 +81,23 @@ export default function App() {
       {/* Sidebar / Navigation */}
       <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 md:left-8 md:top-1/2 md:-translate-y-1/2 md:translate-x-0 bg-white/80 backdrop-blur-xl border border-zinc-200 p-2 rounded-full md:rounded-3xl shadow-2xl z-50 flex md:flex-col gap-2">
         <button
-          onClick={() => setActiveTab('dashboard')}
+          onClick={() => setActiveTab("dashboard")}
           className={cn(
             "p-4 rounded-full md:rounded-2xl transition-all duration-300",
-            activeTab === 'dashboard' ? "bg-black text-white shadow-lg scale-110" : "text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100"
+            activeTab === "dashboard"
+              ? "bg-black text-white shadow-lg scale-110"
+              : "text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100",
           )}
         >
           <LayoutDashboard size={24} />
         </button>
         <button
-          onClick={() => setActiveTab('expenses')}
+          onClick={() => setActiveTab("expenses")}
           className={cn(
             "p-4 rounded-full md:rounded-2xl transition-all duration-300",
-            activeTab === 'expenses' ? "bg-black text-white shadow-lg scale-110" : "text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100"
+            activeTab === "expenses"
+              ? "bg-black text-white shadow-lg scale-110"
+              : "text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100",
           )}
         >
           <ListTodo size={24} />
@@ -102,21 +116,36 @@ export default function App() {
               <div className="bg-black p-2 rounded-xl">
                 <Wallet className="text-white" size={24} />
               </div>
-              <h1 className="text-3xl font-black tracking-tighter uppercase">SmartSpend</h1>
+              <h1 className="text-3xl font-black tracking-tighter uppercase">
+                SmartSpend
+              </h1>
             </div>
-            <p className="text-zinc-500 font-medium">Track, analyze, and master your finances.</p>
+            <p className="text-zinc-500 font-medium">
+              Track, analyze, and master your finances.
+            </p>
           </div>
           <ExpenseForm onAddExpense={addExpense} />
         </header>
 
         {/* Content */}
         <div className="space-y-12">
-          {activeTab === 'dashboard' ? (
+          {activeTab === "dashboard" ? (
             <Dashboard expenses={expenses} />
           ) : (
             <div className="space-y-8">
               <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold tracking-tight">Transaction History</h2>
+                <h2 className="text-2xl font-bold tracking-tight">
+                  Transaction History
+                </h2>
+                <button
+                  onClick={() =>
+                    downloadExpensesAsExcel(filteredAndSortedExpenses)
+                  }
+                  className="flex items-center gap-2 px-4 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all font-semibold"
+                >
+                  <Download size={15} />
+                  Download Excel
+                </button>
                 <span className="text-sm font-bold text-zinc-400 uppercase tracking-widest">
                   {filteredAndSortedExpenses.length} Entries
                 </span>
@@ -139,9 +168,15 @@ export default function App() {
         <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-zinc-400 text-sm font-medium">
           <p>© 2024 SmartSpend. Built for financial clarity.</p>
           <div className="flex gap-6">
-            <a href="#" className="hover:text-zinc-900 transition-colors">Privacy</a>
-            <a href="#" className="hover:text-zinc-900 transition-colors">Terms</a>
-            <a href="#" className="hover:text-zinc-900 transition-colors">Support</a>
+            <a href="#" className="hover:text-zinc-900 transition-colors">
+              Privacy
+            </a>
+            <a href="#" className="hover:text-zinc-900 transition-colors">
+              Terms
+            </a>
+            <a href="#" className="hover:text-zinc-900 transition-colors">
+              Support
+            </a>
           </div>
         </div>
       </footer>
