@@ -103,9 +103,6 @@ export default function App() {
           <ListTodo size={24} />
         </button>
         <div className="hidden md:block w-8 h-px bg-zinc-200 my-2 mx-auto" />
-        <button className="p-4 rounded-full md:rounded-2xl text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 transition-all">
-          <Settings size={24} />
-        </button>
       </nav>
 
       <main className="max-w-6xl mx-auto px-6 pt-12 pb-32 md:pl-32">
@@ -141,10 +138,22 @@ export default function App() {
                   onClick={() =>
                     downloadExpensesAsExcel(filteredAndSortedExpenses)
                   }
-                  className="flex items-center gap-2 px-4 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all font-semibold"
+                  className="
+    flex items-center justify-center gap-1.5
+    px-3 py-1.5 sm:px-4 sm:py-2
+    text-xs sm:text-sm
+    bg-gradient-to-r from-green-500 to-emerald-600
+    text-white rounded-md sm:rounded-lg
+    shadow-sm hover:shadow-md
+    hover:from-green-600 hover:to-emerald-700
+    transition-all duration-200
+    font-medium
+    active:scale-95
+  "
                 >
-                  <Download size={15} />
-                  Download Excel
+                  <Download size={14} className="sm:size-4" />
+                  <span className="hidden xs:inline">Excel</span>
+                  <span className="xs:hidden">DL</span>
                 </button>
                 <span className="text-sm font-bold text-zinc-400 uppercase tracking-widest">
                   {filteredAndSortedExpenses.length} Entries
